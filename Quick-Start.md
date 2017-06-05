@@ -196,11 +196,11 @@ private static readonly List<IProblem> problems = new List<IProblem>()
 
 That's it! Now try to run IntegralEquations project and you will see that your problem appeared in the selector int the top left part of the window:
 
-![](https://ibb.co/iLK5YF)
+![](https://fotoyurko.files.wordpress.com/2017/06/d0b7d0bdd196d0bcd0bed0ba-d0b5d0bad180d0b0d0bdd0b0-2017-06-05-20-48-00.png)
 
 Select this problem and you will see the list of input parameters displayed. You can select, which function to use, type bounds and the number of divisions. Also, on the right you can see buttons, which are marked with `*` if the parameter is required and are enable if hint is available for that parameter. If parameter has a hint, you can move cursor on it and you will see description of the parameter as the hint. Moreover, if you click on this button, description will be shown in alert dialog.
 
 Let's tabulate Cos function from 0 to 2π≈6.28. We will divide our segment into 100 parts. After setting input parameters, click on the triangle on the top of the screen.
 You will see progress bar animation while problem is being processed. And when it is solved, check the solution on the right part of the screen -- either numeric, or chart representation.
 
-![](https://ibb.co/fGx67a)
+![](https://fotoyurko.files.wordpress.com/2017/06/d0b7d0bdd196d0bcd0bed0ba-d0b5d0bad180d0b0d0bdd0b0-2017-06-05-21-22-26.png)
