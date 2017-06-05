@@ -55,21 +55,26 @@ So, let's create fields and add them as input parameters. Note, that fields and 
 ```c#
 public class SampleProblem : Problem
 {
-    private SampleFunction sampleFunction;
+    private string function;
     private double a;
     private double b;
     private int n;
+
+    private Dictionary<string, Func<double, double>> functions = new Dictionary<string, Func<double, double>>()
+    {
+        { "Sin", x => Math.Sin(x) },
+        { "Cos", x => Math.Cos(x) }
+    };
     
     public SampleProblem(): base()
     {
         Name = "Function Tabulation";
         Equation = null; // You can add path to equation image in PNG, GIF or JPG
 
-        IDataItem function = DataItemBuilder<SampleFunction>
+        IDataItem function = DataItemBuilder<ISingleChoice>
             .Create()
-            .Name("Function")
-            .Hint("Which function to tabulate")
-            .DefValue(SampleFunction.Sin)
+            .Name("function")
+            .DefValue(new SingleChoice<string>(functions.Keys, new List<string>(functions.Keys)[0]))
             .Build();
         IDataItem a = DataItemBuilder<double>
             .Create()
@@ -95,88 +100,83 @@ public class SampleProblem : Problem
 
     protected override void updateData()
     {
-        sampleFunction = InputData.GetValue<SampleFunction>(0);
+        function = InputData.GetValue<ISingleChoice>(0).GetValue().ToString();
         InputData.GetValue(1, out a);
         InputData.GetValue(2, out b);
         n = InputData.GetValue<int>(3);
     }
 }
-
-public enum SampleFunction
-{
-    Sin,
-    Cos
-}
 ```
 
-`SampleFunction` enum was added to escape hard-coded values in our class. I tried to initialize input parameters and get velues from them in different ways to show you the flexibility of Problem SDK.
+I tried to initialize input parameters and get velues from them in different ways to show you the flexibility of Problem SDK.
 
 Finally, let's write the algorithm. Now our class will look like this:
 
 ```c#
- public class SampleProblem : Problem
+public class SampleProblem : Problem
+{
+    private string function;
+    private double a;
+    private double b;
+    private int n;
+
+    private Dictionary<string, Func<double, double>> functions = new Dictionary<string, Func<double, double>>()
     {
-        private SampleFunction sampleFunction;
-        private double a;
-        private double b;
-        private int n;
-        
-        public SampleProblem(): base()
-        {
-            Name = "Function Tabulation";
-            Equation = null; // You can add path to equation image in PNG, GIF or JPG
+        { "Sin", x => Math.Sin(x) },
+        { "Cos", x => Math.Cos(x) }
+    };
+    
+    public SampleProblem(): base()
+    {
+        Name = "Function Tabulation";
+        Equation = null; // You can add path to equation image in PNG, GIF or JPG
 
-            IDataItem function = DataItemBuilder<SampleFunction>.Create().Name("Function").Hint("Which function to tabulate").DefValue(SampleFunction.Sin).Build();
-            IDataItem a = DataItemBuilder<double>.Create().Name("a").Hint("Left bound").Build();
-            IDataItem b = DataItemBuilder<double>.Create().Name("b").Hint("Right bound").Build();
+        IDataItem function = DataItemBuilder<ISingleChoice>.Create().Name("function")
+            .DefValue(new SingleChoice<string>(functions.Keys, new List<string>(functions.Keys)[0])).Build();
+        IDataItem a = DataItemBuilder<double>.Create().Name("a").Hint("Left bound").Build();
+        IDataItem b = DataItemBuilder<double>.Create().Name("b").Hint("Right bound").Build();
 
-            InputData.AddDataItem(function);
-            InputData.AddDataItemAt(1, a);
-            InputData.AddDataItemAt(2, b);
-            InputData.AddDataItem("n", 100, true, x => x > 0);
-        }
-
-        protected override ProblemResult execute()
-        {
-            double step = (b - a) / n;
-            int pointsCount = n + 1;
-            object[,] dataPoints = new object[pointsCount, pointsCount];
-            List<Chart2dPoint> chartPoints = new List<Chart2dPoint>();
-            // Calculate values and save them to dataPoints matrix and chartPoints list
-            for (int i = 0; i < pointsCount; i++)
-            {
-                double x = a + i * step;
-                double y = sampleFunction == SampleFunction.Sin ? Math.Sin(x) : Math.Cos(x);
-                dataPoints[i, 0] = x;
-                dataPoints[i, 1] = y;
-                chartPoints.Add(new Chart2dPoint(x, y));
-            }
-
-            // Create ProblemResult and set values to it
-            ProblemResult result = new ProblemResult();
-            result.ResultData.Items.Add(ResultDataItem.Builder.Create().ColumnTitles("x", "y").Matrix(dataPoints).Build());
-
-            ResultChart<Chart2dPoint> chart = new ResultChart<Chart2dPoint>("f(x)", new List<string>() { "x", "y" });
-            chart.Items.Add(ResultChartItem<Chart2dPoint>.Builder.Create().Points(chartPoints).Build());
-            result.ResultPlot.Charts.Add(chart);
-
-            return result;
-        }
-
-        protected override void updateData()
-        {
-            sampleFunction = InputData.GetValue<SampleFunction>(0);
-            InputData.GetValue(1, out a);
-            InputData.GetValue(2, out b);
-            n = InputData.GetValue<int>(3);
-        }
+        InputData.AddDataItem(function);
+        InputData.AddDataItemAt(1, a);
+        InputData.AddDataItemAt(2, b);
+        InputData.AddDataItem("n", 100, true, x => x > 0);
     }
 
-    public enum SampleFunction
+    protected override ProblemResult execute()
     {
-        Sin,
-        Cos
+        double step = (b - a) / n;
+        int pointsCount = n + 1;
+        object[,] dataPoints = new object[pointsCount, 2];
+        List<Chart2dPoint> chartPoints = new List<Chart2dPoint>();
+        // Calculate values and save them to dataPoints matrix and chartPoints list
+        for (int i = 0; i < pointsCount; i++)
+        {
+            double x = a + i * step;
+            double y = functions[function](x);
+            dataPoints[i, 0] = x;
+            dataPoints[i, 1] = y;
+            chartPoints.Add(new Chart2dPoint(x, y));
+        }
+
+        // Create ProblemResult and set values to it
+        ProblemResult result = new ProblemResult();
+        result.ResultData.Items.Add(ResultDataItem.Builder.Create().ColumnTitles("x", "y").Matrix(dataPoints).Build());
+
+        ResultChart<Chart2dPoint> chart = new ResultChart<Chart2dPoint>("f(x)", new List<string>() { "x", "y" });
+        chart.Items.Add(ResultChartItem<Chart2dPoint>.Builder.Create().Points(chartPoints).Build());
+        result.ResultPlot.Charts.Add(chart);
+
+        return result;
     }
+
+    protected override void updateData()
+    {
+        function = InputData.GetValue<ISingleChoice>(0).GetValue().ToString();
+        InputData.GetValue(1, out a);
+        InputData.GetValue(2, out b);
+        n = InputData.GetValue<int>(3);
+    }
+}
 ```
 
 Here we have the tabulation problem solved. You may complain that we spend to much efforts on such simple task. Yes, it's true. But I created this framework for my specific purposes and for me it did the trick.
