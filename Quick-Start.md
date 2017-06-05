@@ -178,3 +178,29 @@ Finally, let's write the algorithm. Now our class will look like this:
         Cos
     }
 ```
+
+Here we have the tabulation problem solved. You may complain that we spend to much efforts on such simple task. Yes, it's true. But I created this framework for my specific purposes and for me it did the trick.
+
+If you have more difficult problem, you can consider using this framework to simplify its solution process. Also, among being written with ProblemSDK, `SampleProblem` is a simple C# class, which means that you can use it anywhere you need it.
+
+# Working with the problem from the application
+
+Now it's time to see the results of what we have written. To add your problem to MathProblemSolver app, simply open `IntegralEquationsApp` project, then open class `IntegralEquationsApp.Data.AppData` and instantiate your problem as the item of `problems` list:
+
+```c#
+private static readonly List<IProblem> problems = new List<IProblem>()
+{
+    new SampleProblem()
+};
+```
+
+That's it! Now try to run IntegralEquations project and you will see that your problem appeared in the selector int the top left part of the window:
+
+![](https://ibb.co/iLK5YF)
+
+Select this problem and you will see the list of input parameters displayed. You can select, which function to use, type bounds and the number of divisions. Also, on the right you can see buttons, which are marked with `*` if the parameter is required and are enable if hint is available for that parameter. If parameter has a hint, you can move cursor on it and you will see description of the parameter as the hint. Moreover, if you click on this button, description will be shown in alert dialog.
+
+Let's tabulate Cos function from 0 to 2π≈6.28. We will divide our segment into 100 parts. After setting input parameters, click on the triangle on the top of the screen.
+You will see progress bar animation while problem is being processed. And when it is solved, check the solution on the right part of the screen -- either numeric, or chart representation.
+
+![](https://ibb.co/fGx67a)
